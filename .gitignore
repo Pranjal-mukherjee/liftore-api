@@ -1,0 +1,9 @@
+target/**/*
+target/
+/target/**
+src/main/resources/application.properties
+.idea
+src/main/resources/application-dev1.properties
+src/.DS_Store
+.DS_Store
+

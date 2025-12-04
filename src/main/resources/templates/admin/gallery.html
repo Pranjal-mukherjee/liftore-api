@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Uploader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<div id="copy-message" class="fixed top-0 left-0 w-full bg-green-500 text-white text-center py-2 hidden">Copied!</div>
+
+<nav class="bg-gray-800">
+    <div class="container mx-auto flex justify-between items-center py-4">
+        <div class="text-white font-bold">Image Uploader</div>
+        <div class="flex items-center">
+        </div>
+    </div>
+</nav>
+
+<div class="container mx-auto mt-4">
+    <form th:action="@{/admin/files/store}" method="post" enctype="multipart/form-data">
+        <input type="file" name="files" multiple>
+        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Upload</button>
+    </form>
+</div>
+<div class="container mx-auto mt-4">
+    <div th:if="${images.hasContent()}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
+        <div th:each="image : ${images.content}" class="bg-white rounded shadow-md p-4">
+            <img th:src="@{${image.url}+''}" alt="Uploaded Image" class="w-full h-48 object-cover">
+            <div class="flex justify-end mt-2">
+                <input type="hidden" class="img-url" th:value="@{${image.url}+''}">
+                <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-1 px-2 rounded" onclick="copyToClipboard(this)">Copy</button>
+            </div>
+        </div>
+    </div>
+    <div th:unless="${images.hasContent()}" class="text-center mt-4">
+        No images found.
+    </div>
+
+</div>
+
+<script>
+    function copyToClipboard(button) {
+        let imageUrl = button.parentNode.querySelector('.img-url').value;
+        imageUrl = window.location.origin + imageUrl;
+        window.focus();
+        navigator.clipboard.writeText(imageUrl)
+            .then(() => {
+                // Show "Copied!" message
+                document.getElementById('copy-message').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('copy-message').classList.add('hidden');
+                }, 2000); // Hide message after 2 seconds
+            })
+            .catch(err => {
+                console.error('Failed to copy: ', err);
+            });
+    }
+</script>
+</body>
+</html>

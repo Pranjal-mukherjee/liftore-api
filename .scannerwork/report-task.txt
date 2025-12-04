@@ -1,0 +1,6 @@
+projectKey=Liftore
+serverUrl=http://localhost:9000
+serverVersion=10.6.0.92116
+dashboardUrl=http://localhost:9000/dashboard?id=Liftore
+ceTaskId=db903a34-7714-414b-a2aa-b372eae354f0
+ceTaskUrl=http://localhost:9000/api/ce/task?id=db903a34-7714-414b-a2aa-b372eae354f0

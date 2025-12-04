@@ -1,0 +1,141 @@
+package com.liftore.apis.dao;
+
+import com.liftore.apis.common.CommonUtils;
+import com.liftore.apis.dashboard.dashboarddata.dto.RDPartnerDataListDto;
+import com.liftore.apis.enums.RDProductStatus;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+@Repository
+public class RDPartnerDao {
+    private static Logger logger = LoggerFactory.getLogger(RDSellerDao.class);
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    public Page<RDPartnerDataListDto> findPartnerOrdersByFilter(HttpServletRequest request, String partner, List<RDProductStatus> allOrdersStatus) {
+        try {
+            // Extract query parameters
+            Integer pageNo = CommonUtils.getInteger(request.getParameter("pageNo"));
+            Integer size = CommonUtils.getInteger(request.getParameter("size"));
+            String fromDateString = request.getParameter("fromDate");
+            String toDateString = request.getParameter("toDate");
+            String search = request.getParameter("search");
+            Pageable pageable = CommonUtils.getPageable(pageNo, size, 25, "id", "desc");
+            pageNo = pageable.getPageNumber();
+            size = pageable.getPageSize();
+            // Base query
+            StringBuilder queryString = new StringBuilder("SELECT new com.liftore.apis.dashboard.dashboarddata.dto.RDPartnerDataListDto(" +
+                    "si.orderShipment.order.orderId, " +
+                    "si.orderShipment.shipmentId, " +
+                    "si.orderShipment.order.shipTo, " +
+                    "si.orderShipment.order.shipmentState, " +
+                    "si.quantity, " +
+                    "si.orderShipment.order.createdAt, " +
+                    "si.price, " +
+                    "si.totalPrice, " +
+                    "si.shipmentItemStatus," +
+                    "si.shopperceLogistics," +
+                    "si.shopProfit," +
+                    "si.razorpayCost," +
+                    "si.finalPrice," +
+                    "pv," +
+                    "ps.sku) " +
+                    "FROM RDOrderShipmentItem si JOIN RDProductVariant pv on si.variantId=pv.id JOIN RDProductSeller ps on pv.id = ps.variantId WHERE si.partner = :partner AND si.shipmentItemStatus IN (:allOrdersStatus) ");
+            applyFilter(fromDateString, queryString, toDateString, search);
+            // Create the main query
+            TypedQuery<RDPartnerDataListDto> query = entityManager.createQuery(queryString.toString(), RDPartnerDataListDto.class);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            setParams(partner, allOrdersStatus, query, fromDateString, formatter, toDateString,search);
+
+            // Apply pagination
+            query.setFirstResult(pageNo * size);
+            query.setMaxResults(size);
+            List<RDPartnerDataListDto> results = query.getResultList();
+            // Total count query (with the same filters as the main query)
+            StringBuilder countQueryString = new StringBuilder("SELECT count(si) FROM RDOrderShipmentItem si " +
+                    "WHERE 1=1 AND si.partner = :partner AND si.shipmentItemStatus IN (:allOrdersStatus) ");
+
+            // Dynamically append filters to the count query
+            applyFilter(fromDateString, countQueryString, toDateString, search);
+
+            // Create the count query
+            TypedQuery<Long> countQuery = entityManager.createQuery(countQueryString.toString(), Long.class);
+            setCountParams(partner, allOrdersStatus, countQuery, fromDateString, formatter, toDateString,search);
+
+            // Get the total count
+            Long total = countQuery.getSingleResult();
+
+            // Return as Page
+            return new PageImpl<>(results, pageable, total);
+
+        } catch (Exception e) {
+            logger.error("Error fetching partner orders: ", e);
+            return Page.empty();
+        }
+    }
+
+    private static void setCountParams(String partner, List<RDProductStatus> allOrdersStatus, TypedQuery<Long> countQuery, String fromDateString, DateTimeFormatter formatter, String toDateString, String search) {
+        countQuery.setParameter("partner", partner);
+        countQuery.setParameter("allOrdersStatus", allOrdersStatus);
+        if (fromDateString != null && !fromDateString.isEmpty()) {
+            LocalDate fromDate = LocalDate.parse(fromDateString, formatter);
+            Instant fromDateStart = fromDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+            countQuery.setParameter("fromDate", fromDateStart);
+        }
+
+        if (toDateString != null && !toDateString.isEmpty()) {
+            LocalDate toDate = LocalDate.parse(toDateString, formatter);
+            Instant toDateEnd = toDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+            countQuery.setParameter("toDate", toDateEnd);
+        }
+        if(search != null && !search.isEmpty()){
+            countQuery.setParameter("search", "%"+search+"%");
+        }
+    }
+    private static void applyFilter(String fromDate, StringBuilder countQueryString, String toDate, String search) {
+        if (fromDate != null && !fromDate.isEmpty()) {
+            countQueryString.append(" AND si.orderShipment.order.createdAt >= :fromDate");
+        }
+        if (toDate != null && !toDate.isEmpty()) {
+            countQueryString.append(" AND si.orderShipment.order.createdAt <= :toDate");
+        }
+        if (search != null && !search.isEmpty()) {
+            countQueryString.append(" AND (si.orderShipment.order.shipTo LIKE :search OR " +
+                    "si.orderShipment.shipmentId LIKE :search OR si.orderShipment.order.orderId LIKE :search)");
+        }
+    }
+    private static void setParams(String partner, List<RDProductStatus> allOrdersStatus, TypedQuery<RDPartnerDataListDto> query, String fromDateString, DateTimeFormatter formatter, String toDateString,String search) {
+        query.setParameter("partner", partner);
+        query.setParameter("allOrdersStatus", allOrdersStatus);
+        if (fromDateString != null && !fromDateString.isEmpty()) {
+            LocalDate fromDate = LocalDate.parse(fromDateString, formatter);
+            Instant fromDateStart = fromDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+            query.setParameter("fromDate", fromDateStart);
+        }
+
+        if (toDateString != null && !toDateString.isEmpty()) {
+            LocalDate toDate = LocalDate.parse(toDateString, formatter);
+            Instant toDateEnd = toDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+            query.setParameter("toDate", toDateEnd);
+        }
+        if(search != null && !search.isEmpty()){
+            query.setParameter("search", "%"+search+"%");
+        }
+    }
+}

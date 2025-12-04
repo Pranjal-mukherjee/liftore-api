@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en"  xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estimate</title>
+    <style>
+
+        .estimate-table th {
+            background-color: black;
+            color: white;
+        }
+        table.estimate-table tr th {
+            border: 1px solid;
+        }
+
+        td.wordcount {
+            text-align: right;
+        }
+        p.office-addreess {
+            color: #817d7d;
+            font-weight: 500;
+            margin-top: 0px;
+            font-size: 18px;
+        }
+        strong.billto {
+            color: #000000;
+            font-weight: 700;
+            margin-top: 0px;
+            font-size: 18px;
+            background: gray;
+        }
+        td.total {
+            text-align: right;
+        }
+
+        body {
+
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 90%;
+            margin: 20px auto;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+
+
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+
+        .totals, .notes, .authorized-signature {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .estimate-number {
+            font-weight: bold;
+            color: #777;
+            text-align: center;
+            font-size: 12px;
+
+        }
+
+        .place-of-supply {
+
+            color: black;
+            font-size: 18px;
+        }
+
+        .header-table {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .header-table td {
+            padding: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            table, th, td {
+                font-size: 0.9em;
+                padding: 8px;
+            }
+
+            .header-table td {
+                padding: 5px;
+            }
+
+            .estimate-number {
+                text-align: left;
+                text-align: center;
+            }
+
+            .totals, .notes, .authorized-signature {
+                font-size: 0.8em;
+            }
+
+            .place-of-supply {
+                font-size: 0.9em;
+            }
+
+            .authorized-signature {
+                text-align: left;
+                font-size: 0.8em;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .container {
+                max-width: 70%;
+            }
+
+            table, th, td {
+                font-size: 1em;
+                padding: 10px;
+            }
+
+            .estimate-number {
+                text-align: center;
+            }
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+
+
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+                background-color: white;
+                color: black;
+            }
+
+            .container {
+                box-shadow: none;
+                width: 100%;
+                margin: 0;
+                padding: 10px;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            .notes, .authorized-signature {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <table class="header-table">
+
+        <tr>
+            <td>
+                <img src="https://unistagingsite.hocalwire.in/images/logo.png" alt="Blinkcorp Logo" style="
+    width: 100px;
+"/><br/>
+                <h2>Blinkcorp Technologies Private Limited</h2>
+                <p class="office-addreess">H 157, Office no. 103, First Floor, Rally Infra,
+                    <br/>
+
+                    Sector 63, Near Ginger Hotel,
+                    <br/>
+
+
+
+                    Noida Uttar Pradesh 201301
+                    <br/>
+
+
+                    India
+
+                    <br/>
+
+                    GSTIN: 09AANCA5398K1ZV</p>
+
+            </td>
+
+
+        </tr>
+
+    </table>
+
+
+    <table>
+        <tr>
+            <td colspan="1"><strong class="billto">Bill To</strong></td>
+        </tr>
+        <tr>
+            <td>
+                <h2 th:text="${seller.getSellerName()}">The Assam Rising</h2>
+                <p class="office-addreess">
+                    <span th:text="${seller.getSellerMobile()}">4737364636</span><br/>
+                   <span th:text="${seller.getSellerAddress()}"> Bamunimaidam Industrial Estate, C/o THE ASSAM RISING,<br/>
+                    Main Road, Bamunimaidam, Kamrup(M),</span><br/>
+                    <span th:text="${seller.getSellerCity()}">Guwahati</span><br/>
+                    <span th:text="${seller.getSellerPostalCode()}">781021</span> <span th:text="${seller.getSellerState()}"> Assam</span><br/>
+                    <span th:text="${seller.getSellerCountry()}">India</span><br/>
+                    GSTIN: <span th:text="${seller.getGstIn()}">18AUFPG7084B1ZQ</span></p>
+            </td>
+        </tr>
+    </table>
+
+    <table>
+        <tr>
+            <td  class="place-of-supply" >
+                Place Of Supply: <span th:text="${seller.getSellerState()}">Assam(18)</span>
+            </td>
+        </tr>
+    </table>
+
+    <table class="estimate-table">
+        <thead>
+        <tr>
+            <th>Estimate Date</th>
+
+        </tr>
+
+        </thead>
+        <tbody>
+        <tr>
+            <td style="
+                    border: none;
+                " th:text="${seller.getEstimatedDate()}">20/12/2024</td>
+
+        </tr>
+        </tbody>
+    </table>
+
+
+    <table class="estimate-table">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Product Title</th>
+            <th>HSN/SAC</th>
+            <th>Qty</th>
+            <th>Rate</th>
+            <th>IGST</th>
+            <th>Amount</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr class="estimate-table" th:each="item : ${seller.getItems()}">
+            <td th:text="${item.getsNo()}">1</td>
+            <td th:text="${item.getName()}">One Time Fixed Payment<br/>Onetime cost setup and standard template <br/>
+                customization for www.theassamrising.com</td>
+            <td>996111</td>
+            <td th:text="${item.getQty()}">1.00</td>
+            <td th:text="${item.getRate()}">20,000.00</td>
+            <td th:text="${item.getGstAmount()}">4324</td>
+            <td th:text="${item.getTotal()}">20,000.00</td>
+        </tr>
+        </tbody>
+    </table>
+
+
+    <table>
+        <tr>
+            <td colspan="7" style="text-align: right; font-weight: bold;">Total:</td>
+            <td  class="total" style="font-weight: bold;" th:text="${seller.getFinalPrice()}">₹23,600.00</td>
+        </tr>
+    </table>
+
+
+    <table>
+        <tr>
+            <td class="wordcount"  colspan="6"><strong>Total In Words:</strong> <span th:text="${seller.getAmountInWords()}">Indian Rupee Twenty-Three Thousand Six Hundred Only</span></td>
+        </tr>
+    </table>
+
+
+    <table>
+        <tr>
+            <td colspan="6"><strong>Notes</strong></td>
+        </tr>
+        <tr>
+            <td colspan="6">
+                Looking forward to your business.<br/><br/>
+                <strong>Account Details for NEFT</strong><br/>
+
+                Name: Blinkcorp Technologies Private Limited<br/>
+                Account no: 50200103180723<br/>
+                Bank: HDFC Bank Ltd<br/>
+                IFSC: HDFC0004457<br/>
+                Branch: Sector 4, Dwarka<br/>
+                Swift code: HDFCINBB
+
+            </td>
+        </tr>
+    </table>
+
+
+    <table>
+        <tr>
+            <td colspan="6" class="authorized-signature">
+                Authorized Signature _________________________________
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6" class="authorized-signature">
+                This is system generated invoice and does not need any signature.
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>
